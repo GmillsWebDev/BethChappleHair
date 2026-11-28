@@ -4,13 +4,12 @@
 
 Living to-do list. Update it as things are done; the dated entries below are the history.
 
-### Deployment checklist (next upload)
-1. **Check the server's existing `.htaccess`** (cPanel File Manager → public_html, enable "show hidden files").
-   - If one exists, **merge** ours into it rather than overwriting it. Keep anything cPanel/LiteSpeed added (e.g. PHP handler lines).
-   - If it already has an HTTPS or www redirect, keep **only one** set of redirect rules, or you risk a redirect loop.
-   - Many FTP clients hide dotfiles; make sure `.htaccess` actually uploads.
-2. Merge feature branches into the release branch (currently `release/GeneralOnceover`), merge that into `main`, then upload all files (including the new `img/icons/sprite.svg`, `img/icons/instagram.svg`, `img/hba-awards-trophies.webp` and the renamed and new `img/gallery/*.webp`). Don't upload `img/galleryNew/` (originals inbox).
-3. **Delete from the server** (uploading won't remove them): `docs/`, `gallery-scripts.js`, `gallery-styles.css`, `scripts/scripts.js`, `scripts/build.js`, `scripts/start.js`, `img/Archive/`, `img/px-conversions.zip`, the old `img/Logo-*-svg.svg` / `img/favicon-32x32.svg` files, the images deleted on 2026-11-16, and the old `img/gallery/Gallery*.webp` / `img/gallery/Bridal.webp`.
+**In progress: CI/CD** (GitHub Actions → Eco Web Hosting over SSH/rsync: `main` → live, `release/**` → test.bethchapplehair.co.uk). Workflow, server keys, test password, environments, secrets and branch protection are done. Eco confirmed the firewall allows GitHub's runners, and the host key fingerprint is verified. **Paused 2026-11-24; next (planned 2026-11-25):** commit and push `log.md`, then PR and merge `feature/CiCdPipeline` into `release/GeneralOnceover`, which starts a real test deploy. Step-by-step notes in `CICD_plan.md` (git-ignored, local only).
+
+### Deployment checklist (first live deploy)
+1. Download a backup of the live folder.
+2. Finish the server account checks (see `CICD_plan.md`) and check `index.php` and `test/` in the live folder: they aren't in the repo, so the deploy deletes them, along with the other old leftovers.
+3. Test site checked, then PR `release/GeneralOnceover` into `main`. The merge queues a live deploy that waits for approval, and "Run workflow" (dry run) becomes available. Manual runs use the same approval and queue, so to see a dry run first, reject the queued deploy, dry-run `main`, then re-run the deploy.
 4. **Smoke test on the live site:**
    - `http://www.bethchapplehair.co.uk/index.html` should 301 to `https://bethchapplehair.co.uk/` in one hop.
    - `https://bethchapplehair.co.uk/img/gallery/Gallery2.webp` should 301 to `caramel-honey-balayage.webp`.
@@ -32,6 +31,7 @@ Living to-do list. Update it as things are done; the dated entries below are the
   2. Beth's approach to fine and curly hair (dry cutting, a particular method, product advice?)
   3. Are grey blending and "lived-in" colour separate services or covered by existing prices?
   4. How much to say about gents' cuts and (paused) bridal?
+- Is Wet Curl Finish (£10) an add-on or bookable on its own? Is the consultation free for everyone, and only for colour?
 - Possibly a short FAQ section (skin tests, deposits, parking at the Festival car park), which is also good for search.
 - Reviews/testimonials she's happy to have quoted (then consider review schema).
 - Old Fresha listings are still live: one with the wrong postcode (GU31 7JE) and one at 43 Chapel St, GU32 3DY with a different phone number. She no longer uses Fresha; ask them to remove both. (Beth has replied with a voice note; not yet gone through.)
@@ -43,11 +43,51 @@ Living to-do list. Update it as things are done; the dated entries below are the
 - Page titles and meta descriptions, gallery alt text, cookie policy rewrite, privacy policy edits.
 - Saturday is left out of the schema opening hours (waitlist only). Confirm that's right.
 - Whether to keep the commented-out Bridal tab (and `img/bridal2.webp`) or delete it.
-- "Find me" and "Contact" in the nav both go to `#Contact`; consider merging them.
 
 ## History
 
 Newest entries first.
+
+## 2026-11-24 — Server checks before the first deploy
+- Eco support: single key-authenticated SSH connections from GitHub's runners are allowed; repeated failed logins can trigger a temporary block.
+- Host key fingerprint checked from cPanel Terminal on the server: it matches the expected value.
+- Nothing deployed yet. The test merge is planned for 2026-11-25.
+
+## 2026-11-24 — Docs check
+- `CLAUDE.md`, `README.md` and the open items above brought up to date with the pipeline, contact section, buttons and home gallery.
+
+## 2026-11-24 — Home gallery preview (branch `feature/CiCdPipeline`)
+- Swapped the caramel balayage and golden blonde waves (looks the full gallery has plenty of) for the short natural curls and the blonde pixie. Swapped the brunette chignon for the lilac undercut (three up-dos was a lot). Portrait photos are cropped to squares in CSS. Still `main.css?v=7` (not deployed yet).
+
+## 2026-11-24 — Curly services (branch `feature/CiCdPipeline`)
+- Services page, Cut & Finish: existing prices now under "General", new "Curly" group (curly cut and finish short £68, medium £78, long £88; wet curl finish £10), names and prices from Timely. Also added to the JSON-LD. "Curly" sits above "General".
+- Added from Timely: In-between Colour £42.50, Custom Colour (varies), Colour Consultation (free, as already stated on the home page; Timely lists it as "Consultation" under "Comp" with no price), K18 Molecular Repair £25. JSON-LD updated.
+- "Let's Chat!" button left-aligned.
+
+## 2026-11-24 — Contact section redesign (branch `feature/CiCdPipeline`)
+- Home `#Contact` rebuilt: gradient-framed "Book an appointment" panel (Book online, phone, email, opening hours) beside "Find me" (address, new Get directions link, map). Stacks on mobile and tablet.
+- The map stays click-to-load; the placeholder is smaller and no longer grey. "Open in Google Maps" replaced by Get directions.
+- Opening hours now also appear here; keep in sync with the footers and JSON-LD. `main.css?v=7`.
+- Buttons unified as `.siteBtn` (white with a purple frame, main action) and `.siteBtn--secondary` (soft purple fill, dark text), same height, with a 0.3rem radius. Replaces `drawBtn` (hero, services, 404) and `reviewBtn`; the animated outline is gone. Gallery filters squared to match. Cookie and map buttons unchanged.
+- Nav "Find me" (all pages) now goes to `#FindMe`; "Contact" still goes to `#Contact`. Both clear the sticky nav.
+- Footer email wraps instead of overflowing at about 768px.
+
+## 2026-11-24 — CI/CD server paths (branch `feature/CiCdPipeline`)
+- Found the real folders: each domain has `~/domains/<domain>/public_html`. `~/public_html` is a symlink to the live one. The test folder is separate and holds only `cgi-bin/` and the placeholder page.
+- `deploy.yml`: the path check now accepts only the target's own domain folder (the old check refused any test path containing `public_html`).
+- Test site password file created outside the web folders; `DEPLOY_PATH` (both) and `TEST_HTPASSWD_PATH` secrets set.
+- Both deploy public keys are in the server's `authorized_keys`.
+- Correction to 2026-11-21: there's no `.htpasswd` in the live `public_html`; `.htpasswd/` is a folder one level up.
+- The live `public_html` has `index.php` (September 2025) and `test/` (February 2026), which aren't in the repo and would be deleted by the first live deploy. Check them first.
+
+## 2026-11-21 — CI/CD pipeline (branch `feature/CiCdPipeline`)
+- Decisions: SSH is available, so deploys use **rsync** (mirrors the repo, deletes leftovers). Test site password-protected. DeepSource must pass before merging to `main`, and live deploys need a manual approval.
+- New `.github/workflows/deploy.yml`: `main` → production, `release/**` → test. Stages only site files, makes test-only changes (disallow-all robots, `X-Robots-Tag: noindex`, basic auth with `/.well-known/` left open for AutoSSL), checks `DEPLOY_PATH` before an rsync `--delete`, protects server-managed files, queues deploys per target, writes a summary to the run page. Manual runs default to dry run. `actions/checkout` pinned to the v7.0.1 SHA.
+- `.htaccess`: the http/www → https redirect now keeps the requested host (so test stays on test); the live behaviour is unchanged.
+- `consent.js`: GA loads only on `bethchapplehair.co.uk`. Now `consent.js?v=5` on all pages.
+- `CLAUDE.md`: new Deployment section.
+- Server checks: there's **no `.htaccess` on the server** (nothing to merge), so the first live deploy also switches on the http → https and www redirects, gzip and caching. The live site currently serves plain http with a 200. The server is LiteSpeed. There's a `.htpasswd` in `public_html`, which the server blocks (403) and the deploy never touches. SSL is a wildcard certificate, and `test.` exists (cPanel placeholder page). Test basic auth simplified to plain `Require valid-user`.
+- GitHub: created the `production` (`main` only) and `test` (`release/**`) environments and set their SSH secrets. The free plan refuses required reviewers and branch protection on a private repo, so the repo was **made public**. `production` now needs an approval, and `main` requires a PR plus both DeepSource checks.
 
 ## 2026-11-17 — SEO tidy-up (branch `feature/SEOcontentUpdate`)
 
